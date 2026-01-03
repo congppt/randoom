@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Winner Selector</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            align-items: center;
+        }
+
+        .number-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .number-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .animation-container {
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .spinning-name {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease-out, color 0.3s ease-out;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .spinning-name.golden {
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5), 2px 2px 4px rgba(0, 0, 0, 0.2);
+            animation: goldenGlow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes goldenGlow {
+            0%, 100% {
+                text-shadow: 0 0 10px rgba(255, 215, 0, 0.5), 2px 2px 4px rgba(0, 0, 0, 0.2);
+            }
+            50% {
+                text-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 30px rgba(255, 215, 0, 0.4), 2px 2px 4px rgba(0, 0, 0, 0.2);
+            }
+        }
+
+        .spinning {
+            animation: pulse 0.3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.8;
+            }
+        }
+
+        .winners-container {
+            margin-top: 30px;
+        }
+
+        .winners-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .winner-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .winner-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            text-align: center;
+            animation: slideIn 0.5s ease-out;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error {
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .info {
+            text-align: center;
+            color: #666;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 Random Winner Selector</h1>
+        
+        <div class="input-group">
+            <label for="players">Players (one per line):</label>
+            <textarea id="players" placeholder="Enter player names, one per line...&#10;Player 1&#10;Player 2&#10;Player 3"></textarea>
+        </div>
+
+        <div class="controls">
+            <input type="number" id="winnerCount" class="number-input" placeholder="Number of winners" min="1" value="1">
+            <button id="selectBtn" class="btn">Select Winners</button>
+        </div>
+
+        <div id="error" class="error"></div>
+        <div id="info" class="info"></div>
+
+        <div class="animation-container">
+            <div id="spinningName" class="spinning-name"></div>
+        </div>
+
+        <div id="winnersContainer" class="winners-container" style="display: none;">
+            <div class="winners-title">🏆 Winners:</div>
+            <div id="winnerList" class="winner-list"></div>
+        </div>
+    </div>
+
+    <script>
+        const playersTextarea = document.getElementById('players');
+        const winnerCountInput = document.getElementById('winnerCount');
+        const selectBtn = document.getElementById('selectBtn');
+        const spinningName = document.getElementById('spinningName');
+        const winnersContainer = document.getElementById('winnersContainer');
+        const winnerList = document.getElementById('winnerList');
+        const errorDiv = document.getElementById('error');
+        const infoDiv = document.getElementById('info');
+
+        let isSelecting = false;
+
+        function getPlayers() {
+            const text = playersTextarea.value.trim();
+            if (!text) return [];
+            
+            return text.split('\n')
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+        }
+
+        function showError(message) {
+            errorDiv.textContent = message;
+            setTimeout(() => {
+                errorDiv.textContent = '';
+            }, 3000);
+        }
+
+        function showInfo(message) {
+            infoDiv.textContent = message;
+        }
+
+        function selectWinners() {
+            if (isSelecting) return;
+
+            const players = getPlayers();
+            const winnerCount = parseInt(winnerCountInput.value);
+
+            // Validation
+            if (players.length === 0) {
+                showError('Please enter at least one player!');
+                return;
+            }
+
+            if (isNaN(winnerCount) || winnerCount < 1) {
+                showError('Please enter a valid number of winners!');
+                return;
+            }
+
+            if (winnerCount > players.length) {
+                showError(`Cannot select ${winnerCount} winners from ${players.length} players!`);
+                return;
+            }
+
+            // Hide previous winners
+            winnersContainer.style.display = 'none';
+            winnerList.innerHTML = '';
+            errorDiv.textContent = '';
+            infoDiv.textContent = '';
+
+            // Disable button
+            selectBtn.disabled = true;
+            isSelecting = true;
+            spinningName.classList.remove('golden');
+            spinningName.classList.add('spinning');
+
+            // Animation duration (in milliseconds)
+            const animationDuration = 2000 + Math.random() * 1000; // 2-3 seconds
+            const updateInterval = 50; // Update every 50ms
+            const startTime = Date.now();
+
+            // Create a shuffled copy for animation
+            const shuffledPlayers = [...players].sort(() => Math.random() - 0.5);
+            let currentIndex = 0;
+
+            const animationInterval = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                
+                if (elapsed >= animationDuration) {
+                    clearInterval(animationInterval);
+                    finishSelection(players, winnerCount);
+                    return;
+                }
+
+                // Cycle through players with increasing intervals (slowing down)
+                const progress = elapsed / animationDuration;
+                const speedFactor = 1 - progress * 0.9; // Slow down as we approach the end
+                
+                if (Math.random() < speedFactor) {
+                    currentIndex = (currentIndex + 1) % shuffledPlayers.length;
+                    spinningName.textContent = shuffledPlayers[currentIndex];
+                }
+            }, updateInterval);
+
+            // Show first name immediately
+            spinningName.textContent = shuffledPlayers[0];
+        }
+
+        let availablePlayers = [];
+        let selectedWinners = [];
+        let currentWinnerIndex = 0;
+
+        function finishSelection(players, winnerCount) {
+            // Initialize for sequential selection
+            availablePlayers = [...players];
+            selectedWinners = [];
+            currentWinnerIndex = 0;
+            
+            // Show winners container
+            winnersContainer.style.display = 'block';
+            winnerList.innerHTML = '';
+
+            // Start selecting winners one by one
+            selectNextWinner(players, winnerCount);
+        }
+
+        function selectNextWinner(players, winnerCount) {
+            if (currentWinnerIndex >= winnerCount) {
+                // All winners selected
+                spinningName.classList.remove('spinning');
+                spinningName.textContent = '';
+                showInfo(`Selected ${selectedWinners.length} winner(s) from ${players.length} player(s)!`);
+                
+                // Re-enable button
+                selectBtn.disabled = false;
+                isSelecting = false;
+                return;
+            }
+
+            // Select the winner FIRST, so we know who to end the animation on
+            const randomIndex = Math.floor(Math.random() * availablePlayers.length);
+            const winner = availablePlayers.splice(randomIndex, 1)[0];
+            selectedWinners.push(winner);
+
+            // Animation duration for this winner (in milliseconds)
+            const animationDuration = 1000 + Math.random() * 1000; // 1-2 seconds
+            const updateInterval = 50; // Update every 50ms
+            const startTime = Date.now();
+
+            // Create a shuffled copy of available players for animation
+            // Include the winner in the animation list so we can end on it
+            const shuffledPlayers = [...availablePlayers, winner].sort(() => Math.random() - 0.5);
+            let currentIndex = 0;
+
+            const animationInterval = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                const progress = elapsed / animationDuration;
+                
+                if (elapsed >= animationDuration) {
+                    clearInterval(animationInterval);
+                    
+                    // Display the final winner (the one we selected) - this should match the winner box
+                    spinningName.textContent = winner;
+                    spinningName.classList.remove('spinning');
+                    spinningName.classList.add('golden');
+
+                    // Show winner box immediately when animation stops on the winner
+                    const winnerItem = document.createElement('div');
+                    winnerItem.className = 'winner-item';
+                    winnerItem.textContent = `${currentWinnerIndex + 1}. ${winner}`;
+                    winnerList.appendChild(winnerItem);
+
+                    // Move to next winner
+                    currentWinnerIndex++;
+                    
+                    // If there are more winners to select, start animation for next one
+                    if (currentWinnerIndex < winnerCount) {
+                        setTimeout(() => {
+                            spinningName.classList.remove('golden');
+                            spinningName.classList.add('spinning');
+                            selectNextWinner(players, winnerCount);
+                        }, 800); // Brief pause before next selection
+                    } else {
+                        // All done
+                        setTimeout(() => {
+                            spinningName.textContent = '';
+                            showInfo(`Selected ${selectedWinners.length} winner(s) from ${players.length} player(s)!`);
+                            selectBtn.disabled = false;
+                            isSelecting = false;
+                        }, 500);
+                    }
+                    return;
+                }
+
+                // Cycle through players with increasing intervals (slowing down)
+                // As we approach the end, slow down and eventually land on the winner
+                const speedFactor = 1 - progress * 0.9; // Slow down as we approach the end
+                
+                // In the last 30% of animation, start showing the winner more often
+                if (progress > 0.7) {
+                    // More likely to show the winner as we get closer to the end
+                    const winnerProbability = 0.5 + (progress - 0.7) * 1.67; // 0.5 to 1.0 as progress goes from 0.7 to 1.0
+                    if (Math.random() < winnerProbability) {
+                        spinningName.textContent = winner;
+                    } else if (Math.random() < speedFactor) {
+                        currentIndex = (currentIndex + 1) % shuffledPlayers.length;
+                        spinningName.textContent = shuffledPlayers[currentIndex];
+                    }
+                } else if (Math.random() < speedFactor) {
+                    currentIndex = (currentIndex + 1) % shuffledPlayers.length;
+                    spinningName.textContent = shuffledPlayers[currentIndex];
+                }
+            }, updateInterval);
+
+            // Show first name immediately
+            spinningName.textContent = shuffledPlayers[0];
+        }
+
+        selectBtn.addEventListener('click', selectWinners);
+
+        // Allow Enter key to trigger selection
+        winnerCountInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !isSelecting) {
+                selectWinners();
+            }
+        });
+    </script>
+</body>
+</html>
